@@ -1,0 +1,30 @@
+ORION — PASTA DE ASSETS
+=======================
+
+Salve aqui os PNGs gerados com os nomes exatos do PROMPTS-CODEX.txt.
+O contrato de cada um está em manifest.json.
+
+Além dos 15 assets base, esta pasta contém 10 assets de horda/drones
+gerados com os prompts de PROMPTS-CODEX-v3.txt:
+- ally-drone-{combat,shield,repair,laser,missile,collector}.png
+- enemy-{swarm,spitter,charger,healer}.png
+
+Os placeholders vetoriais ficam em tools/placeholders/ e nunca são salvos
+por cima desta pasta.
+
+O pacote v4 adiciona ship-{pulse,spread,lance,plasma,arc}.png,
+weapon-{...}.png, projectile-plasma.png, fx-arc-impact.png e
+bg-layer-{far,mid,near,dust}.png. Os prompts estão em
+PROMPTS-CODEX-v4.txt.
+
+Regras:
+- PNG com alpha 0 nas bordas (exceto bg-nebula-khepri.png, que é opaco).
+- Sem texto, sem logo, sem sombra de chão, sem moldura, sem fundo de cena.
+- Um asset por arquivo; não use upscale.
+- Se o gerador entregar fundo verde puro #00FF00 em vez de alpha, salve assim
+  mesmo e avise. O recorte e a conversão para WebP são feitos antes de plugar.
+- projectile-pulse.png precisa apontar para a direita. A versão integrada foi
+  espelhada horizontalmente para corrigir a direção; se regenerar, confira.
+- Não renomeie: o código procura estes nomes.
+
+Depois de qualquer rodada nova, avise para eu medir dimensão/alpha e validar o estilo.

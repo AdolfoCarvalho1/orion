@@ -1,0 +1,8 @@
+qa/
+PROMPTS-CODEX*.txt
+tools/
+JOGAR.cmd
+SERVIDOR.cmd
+.gitignore
+.vercelignore
+README.md

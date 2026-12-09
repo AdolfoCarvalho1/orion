@@ -1,0 +1,106 @@
+ORION // PROTOCOLO DE INTERCEPTAÇÃO — PACOTE DE PROMPTS v4
+Naves por arma, ícones, projéteis e camadas do mapa maior.
+
+ÍNDICE
+- PROMPTS-CODEX.txt    → 15 assets base.
+- PROMPTS-CODEX-v2.txt → 5 opcionais antigos.
+- PROMPTS-CODEX-v3.txt → 6 drones aliados + 4 inimigos de horda.
+- PROMPTS-CODEX-v4.txt → este pacote: 5 naves por estilo, ícones, projétil de plasma, impacto de arco e 4 camadas de parallax.
+
+Os assets funcionais já estão em assets/ (gerados por tools/gerar-assets-v4.py).
+Estes prompts são para substituir por arte pintada, mantendo os nomes.
+
+======================================================================
+BLOCO DE ESTILO — usar em todas as naves
+======================================================================
+
+Top-down 2D game asset for ORION, a dark sci-fi space shooter: strict orthographic view from directly above, the ship nose pointing to the RIGHT edge of the frame, centered with 10% empty padding, flat 2D game sprite, no perspective, no ground shadow, no scene. Use the existing ship-player.png as the exact silhouette and hull reference: white ceramic and brushed titanium armor, dark blue cockpit, cyan panel lines, amber warning accents, layered plates, fine panel seams, strong upper-left rim light, deep black underside shadows, crisp edges readable at 84 px. Keep the same hull and cockpit; change only the weapon modules, wing tips, emissive accents and silhouette additions described below. Clean hard-sci-fi, semi-stylized painted realism, no text, no letters, no numbers, no logo, no watermark, no UI, no frame.
+
+NEGATIVE PADRÃO:
+text, letters, numbers, logo, watermark, signature, UI, HUD, frame, border, background scene, floor, ground shadow, perspective, isometric, three-quarter view, cartoon, anime, toy, low-poly, photoreal, 3D render, blurry, noisy, duplicated object, cropped object, extra limbs, melted metal, lens flare outside the silhouette, drop shadow, cockpit covered by weapon hardware, wing hardware over the central hull.
+
+REGRAS
+- Um asset por geração; não peça folha com cinco naves.
+- 512x512, PNG com alpha real; margem de 10%.
+- Nariz para a direita; o jogo rotaciona a nave.
+- Não desenhar chama de motor, escudo, feixe, projétil ou retículo: o código faz.
+- Salvar em C:\Users\adolf\Desktop\teste2\assets\ com o nome exato.
+- Se o app não entregar alpha, usar fundo verde puro #00FF00 e avisar para recortar.
+
+======================================================================
+LOTE A — CINCO N AVES, UMA POR ESTILO
+======================================================================
+
+01 — ship-pulse.png · 512x512 · PNG alpha
+DESTINO: assets/ship-pulse.png
+PROMPT: Same ORION interceptor as ship-player.png, nose right, top-down, but configured as the PULSE variant: two compact cyan #4FE3FF energy pods, one above and one below the cockpit, each with a short rectangular barrel and a small white-hot muzzle, thin cyan conduits running from the wing roots to the pods, no extra wing structure, no missiles, no long rail, no green or violet parts. The ship must remain clearly the base model, just with the twin pulse module installed. Center with 10% padding, transparent alpha.
+
+02 — ship-spread.png · 512x512 · PNG alpha
+DESTINO: assets/ship-spread.png
+PROMPT: Same ORION interceptor as ship-player.png, nose right, top-down, but configured as the SPREAD variant: add a broad angular wing-fan plate on each side at the rear, dark gunmetal with amber #FFB454 outlined edges, carrying THREE short parallel scatter barrels per side with amber-white muzzle tips, the wing silhouette wider and more aggressive than the base ship, cyan conduits along the fan roots. Keep the central hull and cockpit intact and uncovered. No missiles, no long rail, no green pods, no text. Center with 10% padding, transparent alpha.
+
+03 — ship-lance.png · 512x512 · PNG alpha
+DESTINO: assets/ship-lance.png
+PROMPT: Same ORION interceptor as ship-player.png, nose right, top-down, but configured as the LANCE variant: one long violet #C79BFF spinal rail mounted along the centerline from behind the cockpit to the nose, with a dark magnetic accelerator housing, a white-hot emitter at the tip, and two small violet wing-root prongs. The central rail is the dominant new element; do not draw barrels across the wings, do not cover the cockpit, no missiles, no green pods, no text. Center with 10% padding, transparent alpha.
+
+04 — ship-plasma.png · 512x512 · PNG alpha
+DESTINO: assets/ship-plasma.png
+PROMPT: Same ORION interceptor as ship-player.png, nose right, top-down, but configured as the PLASMA variant: two large rounded green #6DFFB0 plasma tanks mounted at the rear wing roots, dark green armored housings, luminous green feed lines running forward, and one circular green emitter ring around the nose. The tanks should change the ship's rear silhouette without covering the cockpit or central hull. No missiles, no long violet rail, no scatter barrels, no text. Center with 10% padding, transparent alpha.
+
+05 — ship-arc.png · 512x512 · PNG alpha
+DESTINO: assets/ship-arc.png
+PROMPT: Same ORION interceptor as ship-player.png, nose right, top-down, but configured as the ARC variant: two white-cyan #DCFAFF forked lightning prongs mounted at the outer wing tips, angular ceramic insulators at their roots, a compact dark capacitor block on the centerline behind the cockpit, and small white-blue electric arc details contained inside the prongs. No long violet rail, no green tanks, no scatter barrels, no missiles, no text. Keep the central hull clean. Center with 10% padding, transparent alpha.
+
+======================================================================
+LOTE B — ÍCONES DE ARMA (HUD)
+======================================================================
+
+06–10 — weapon-<style>.png · 128x128 · PNG alpha
+DESTINO: assets/weapon-pulse.png, weapon-spread.png, weapon-lance.png, weapon-plasma.png, weapon-arc.png
+PROMPT (um para cada): A single minimalist sci-fi weapon icon for ORION, 128x128, transparent background, dark rounded-square HUD plate with a thin colored outline, centered flat symbol readable at 16 px. CYAN PULSE = two short parallel energy bars with a white dot; AMBER SPREAD = three diverging lines from a single origin; VIOLET LANCE = one long narrow arrow/rail with a bright tip; GREEN PLASMA = concentric orb rings; WHITE ARC = jagged lightning fork. No text, no letters, no numbers, no frame outside the plate, no watermark. Strong contrast, crisp 2D vector-like shapes.
+
+======================================================================
+LOTE C — PROJÉTEIS E IMPACTO
+======================================================================
+
+11 — projectile-plasma.png · 128x128 · PNG alpha
+DESTINO: assets/projectile-plasma.png
+PROMPT: One single top-down plasma orb projectile for ORION, 128x128, isolated on transparent alpha, a luminous mint-green #6DFFB0 sphere with a white-hot core, thin cyan-white orbital ring, soft outer glow contained inside the image, no trail, no text, no UI, no frame. The orb must read at 28 px and have alpha 0 at every edge.
+
+12 — fx-arc-impact.png · 128x128 · PNG alpha
+DESTINO: assets/fx-arc-impact.png
+PROMPT: One single top-down electric arc impact burst for ORION, 128x128, transparent alpha, a white-cyan core with irregular branching lightning spokes radiating outward, additive glow, no circular shockwave ring, no text, no UI, no frame. Reads at 38 px, alpha 0 at all edges.
+
+======================================================================
+LOTE D — CAMADAS DO MAPA (PARALLAX)
+======================================================================
+
+13 — bg-layer-far.png · 1920x1080 · PNG alpha
+DESTINO: assets/bg-layer-far.png
+PROMPT: Wide 1920x1080 transparent overlay for a deep-space parallax background, distant cold teal and blue nebula clouds, very low contrast, soft edges, no stars in the foreground, no planets, no ships, no text, no border. It must tile visually when scrolled horizontally and contain alpha 0 at the edges so the base nebula shows through. Paint it as a distant layer, darker and softer than the mid layer.
+
+14 — bg-layer-mid.png · 1920x1080 · PNG alpha
+DESTINO: assets/bg-layer-mid.png
+PROMPT: Wide 1920x1080 transparent overlay for a mid-distance parallax space layer, layered teal, violet and rust-orange dust clouds with thin bright filaments, a few tiny distant stars embedded in the dust, stronger contrast than the far layer but still behind gameplay, no planets, no ships, no text, no border, alpha 0 at the edges.
+
+15 — bg-layer-near.png · 1920x1080 · PNG alpha
+DESTINO: assets/bg-layer-near.png
+PROMPT: Wide 1920x1080 transparent overlay for a near parallax layer, dark foreground dust banks, a few blurred debris silhouettes and sparse cyan/amber sparks, strong depth separation from the mid layer, no ships, no text, no UI, no frame, alpha 0 at the edges. Must not obscure the player ship when drawn with 50% opacity.
+
+16 — bg-layer-dust.png · 1920x1080 · PNG alpha
+DESTINO: assets/bg-layer-dust.png
+PROMPT: Wide 1920x1080 transparent overlay of fine foreground space dust and tiny sparks for ORION, individual particles and short streaks in cyan, amber and pale magenta, scattered unevenly with empty areas, additive-friendly, no large shapes, no ships, no text, no UI, no frame, alpha 0 at the edges. Designed to scroll faster than the nebula layers.
+
+======================================================================
+CHECKLIST
+======================================================================
+
+[ ] 16 arquivos com os nomes exatos.
+[ ] Naves 512x512; ícones/projéteis 128x128; camadas 1920x1080.
+[ ] Alpha 0 nas bordas; nenhum fundo branco/preto.
+[ ] Naves com o mesmo casco/cockpit; só os módulos mudam.
+[ ] Nenhuma arma cobre o cockpit ou a faixa central do casco.
+[ ] Nenhuma chama, escudo, feixe ou projétil dentro da nave.
+[ ] Nenhum texto, letra, número, logo ou marca d'água.
+[ ] Camadas sem nave/planeta/HUD; alpha real para parallax.
+[ ] Depois de salvar, o loader pega os arquivos automaticamente.

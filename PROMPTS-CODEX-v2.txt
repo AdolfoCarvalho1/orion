@@ -1,0 +1,56 @@
+ORION // PROTOCOLO DE INTERCEPTAÇÃO — PACOTE DE ASSETS v2
+5 assets novos, um por geração. Cole o bloco de estilo uma vez e depois um bloco por vez.
+Estes assets são opcionais: o jogo já funciona com fallback procedural se algum PNG faltar.
+
+======================================================================
+BLOCO DE ESTILO — cole antes do primeiro prompt
+======================================================================
+
+Top-down 2D game asset for ORION, a dark sci-fi space shooter: strict orthographic view from directly above, the object axis-aligned with its nose or barrel pointing to the RIGHT edge of the frame, centered with 10% empty padding, flat 2D game sprite, no perspective, no ground shadow, no scene. Painted hard-sci-fi, semi-stylized realism, crisp silhouette readable at 48 px, dark gunmetal and brushed titanium, layered ceramic armor, fine panel lines, exposed conduits, strong upper-left rim light, deep black shadows on the object underside, emissive cyan #4FE3FF for player energy, amber #FFB454 for warnings and reactors, magenta #FF4F7B for hostile cores, hot orange #FF8A3D for heat. Clean edges, controlled detail, no text, no letters, no numbers, no logo, no watermark, no UI, no frame. Sprites are isolated on a fully transparent background, PNG with alpha 0 at every edge.
+
+NEGATIVE PADRÃO — use em todos:
+text, letters, numbers, logo, watermark, signature, UI, HUD, frame, border, background scene, floor, ground shadow, perspective, isometric, three-quarter view, cartoon, anime, toy, low-poly, photoreal, 3D render, blurry, noisy, duplicated object, cropped object, extra limbs, melted metal, lens flare, bloom outside the silhouette, drop shadow.
+
+Se o app não entregar alpha, refaça o mesmo prompt trocando "transparent background" por "flat pure green #00FF00 background, no shadow, no gradient" e avise; eu recorto.
+
+======================================================================
+NOVOS ASSETS — COMBATE E SUPORTE
+======================================================================
+
+16 — projectile-spread.png · 128x128 · 1:1 · PNG alpha
+DESTINO: C:\Users\adolf\Desktop\teste2\assets\projectile-spread.png
+PROMPT: One single small player spread-shot pellet sprite, pointing to the right edge of the frame, strict orthographic top-down view, short compact cyan #4FE3FF plasma dart with a split forked tail and a white-hot core, sharper and smaller than the main pulse bolt, tight glow contained inside the silhouette, no trail, no text, centered with 10% empty padding, isolated PNG with transparent alpha.
+
+17 — projectile-lance.png · 256x256 · 1:1 · PNG alpha
+DESTINO: C:\Users\adolf\Desktop\teste2\assets\projectile-lance.png
+PROMPT: One single heavy player photon lance projectile sprite, long axis horizontal with the tip pointing to the right edge of the frame, strict orthographic top-down view, long narrow violet #C79BFF and white-hot energy lance with a needle tip, a bright core line running the full length, thin cyan #4FE3FF stabilizer fins at the rear, tight glow contained inside the silhouette, no trail, no smoke, no text, centered with 8% empty padding, isolated PNG with transparent alpha.
+
+18 — ally-drone.png · 256x256 · 1:1 · PNG alpha
+DESTINO: C:\Users\adolf\Desktop\teste2\assets\ally-drone.png
+PROMPT: One single small friendly support drone sprite for a top-down space shooter, nose pointing to the right edge of the frame, strict orthographic view from directly above, compact rounded hexagonal body with two short manipulator arms, a white and pale titanium shell, a cyan #4FE3FF sensor eye, a small green #6DFFB0 status light, a thin amber #FFB454 service stripe, no visible cannon, no missile, no shield bubble, clean friendly silhouette distinct from the hostile drones, strong upper-left rim light, centered with 10% empty padding, no exhaust flame, no text, isolated PNG with transparent alpha.
+
+19 — pickup-ammo.png · 128x128 · 1:1 · PNG alpha
+DESTINO: C:\Users\adolf\Desktop\teste2\assets\pickup-ammo.png
+PROMPT: One single small ammunition pickup token for a top-down space shooter, strict top-down view, hexagonal dark metal casing with a glowing amber #FFB454 stack of three miniature missile tubes in the center, tiny steel bolts, a thin cyan #4FE3FF rim light, floating, centered, no text, no outer glow outside the token, isolated PNG with transparent alpha.
+
+20 — fx-shield-impact.png · 256x256 · 1:1 · PNG alpha
+DESTINO: C:\Users\adolf\Desktop\teste2\assets\fx-shield-impact.png
+PROMPT: One single radial shield-impact flash sprite for a top-down space shooter, strict top-down view, a thin broken blue #79C8FF hexagon ripple expanding outward from a white-hot impact center, a few cyan #4FE3FF sparks trapped inside the ring, one frame only, no ship, no ground, no smoke, no text, centered, isolated PNG with transparent alpha.
+
+======================================================================
+CHECKLIST DE VALIDAÇÃO
+======================================================================
+
+[ ] 5 arquivos, nomes exatos, dimensões exatas.
+[ ] Fundo transparente de verdade (alpha 0 nas bordas).
+[ ] Nada de texto, letra, número, logo ou marca d'água.
+[ ] Setas/nariz/cano apontando para a direita.
+[ ] projectile-spread menor e mais simples que projectile-pulse.
+[ ] projectile-lance alongado, com ponta fina e núcleo branco.
+[ ] ally-drone claramente "amigável" (branco/titânio + ciano/verde).
+[ ] pickup-ammo distinto de pickup-missile (três tubos, não dois mísseis).
+[ ] fx-shield-impact sem nave e sem chão.
+[ ] Nenhum prompt alterou código do jogo.
+
+Depois de gerar, basta salvar em assets/ com os nomes acima. O loader detecta
+os opcionais automaticamente; os que faltarem continuam no fallback procedural.

@@ -1,0 +1,93 @@
+ORION // PROTOCOLO DE INTERCEPTAÇÃO — PACOTE DE PROMPTS v3
+10 assets da horda e dos drones aliados. Um por geração.
+
+ÍNDICE DOS PACOTES
+- PROMPTS-CODEX.txt    → 15 assets base (nave, inimigos antigos, cenário, coleta e projéteis).
+- PROMPTS-CODEX-v2.txt → 5 assets opcionais (leque, lança, drone genérico, munição e impacto de escudo).
+- PROMPTS-CODEX-v3.txt → este arquivo: 6 drones aliados + 4 inimigos novos.
+
+Os PNGs atuais em assets/ foram gerados por tools/gerar-sprites-horda.py como
+placeholders vetoriais funcionais. Estes prompts servem para substituí-los por
+arte pintada no mesmo estilo do pacote base, mantendo os nomes de arquivo.
+
+======================================================================
+BLOCO DE ESTILO — cole antes do primeiro prompt
+======================================================================
+
+Top-down 2D game asset for ORION, a dark sci-fi space shooter: strict orthographic view from directly above, the object axis-aligned with its nose or barrel pointing to the RIGHT edge of the frame, centered with 10% empty padding, flat 2D game sprite, no perspective, no ground shadow, no scene. Painted hard-sci-fi, semi-stylized realism, crisp silhouette readable at 48 px, dark gunmetal and brushed titanium, layered ceramic armor, fine panel lines, exposed conduits, strong upper-left rim light, deep black shadows on the object underside, emissive cyan #4FE3FF for player energy, amber #FFB454 for warnings and reactors, magenta #FF4F7B for hostile cores, hot orange #FF8A3D for heat, toxic magenta #FF7AD9 for the hostile support parasite. Clean edges, controlled detail, no text, no letters, no numbers, no logo, no watermark, no UI, no frame. Sprites are isolated on a fully transparent background, PNG with alpha 0 at every edge.
+
+NEGATIVE PADRÃO — use em todos:
+text, letters, numbers, logo, watermark, signature, UI, HUD, frame, border, background scene, floor, ground shadow, perspective, isometric, three-quarter view, cartoon, anime, toy, low-poly, photoreal, 3D render, blurry, noisy, duplicated object, cropped object, extra limbs, melted metal, lens flare, bloom outside the silhouette, drop shadow, green medical cross on hostile unit.
+
+REGRAS DE LOTE
+- Um asset por geração; não peça uma folha com vários.
+- 256x256, PNG com alpha real; 10% de margem vazia.
+- Nariz/cano para a direita; o jogo rotaciona o sprite pelo ângulo de mira.
+- Não gerar engine flame, exhaust, projéteis, escudo, anéis ou feixes: o código desenha isso.
+- Salvar com o nome exato em C:\Users\adolf\Desktop\teste2\assets\.
+- Se o app não entregar alpha, trocar "transparent background" por "flat pure green #00FF00 background, no shadow, no gradient" e avisar para eu recortar.
+
+======================================================================
+LOTE A — SEIS DRONES ALIADOS
+======================================================================
+
+01 — ally-drone-combat.png · 256x256 · PNG alpha
+DESTINO: C:\Users\adolf\Desktop\teste2\assets\ally-drone-combat.png
+PROMPT: One single top-down friendly combat drone sprite, nose pointing to the right edge of the frame, strict orthographic view from directly above, compact delta-wing escort body with two short forward pulse cannons, white ceramic and brushed titanium armor, cyan #4FE3FF energy channels, one small dark cockpit sensor, amber #FFB454 identification light, clean friendly silhouette distinct from hostile drones, no shield ring, no missile, no exhaust flame, centered with 10% empty padding, no text, isolated PNG with transparent alpha.
+
+02 — ally-drone-shield.png · 256x256 · PNG alpha
+DESTINO: C:\Users\adolf\Desktop\teste2\assets\ally-drone-shield.png
+PROMPT: One single top-down friendly shield-support drone sprite, nose pointing to the right edge of the frame, strict orthographic view from directly above, broad armored hexagonal body, one prominent blue #79C8FF shield emitter lens at the front, two folded stabilization fins, white ceramic and brushed titanium shell, thin cyan #4FE3FF energy conduits, no cannon, no missile, no visible shield bubble, centered with 10% empty padding, no text, isolated PNG with transparent alpha.
+
+03 — ally-drone-repair.png · 256x256 · PNG alpha
+DESTINO: C:\Users\adolf\Desktop\teste2\assets\ally-drone-repair.png
+PROMPT: One single top-down friendly repair drone sprite, nose pointing to the right edge of the frame, strict orthographic view from directly above, compact cross-shaped support body with four rounded repair pods, white ceramic and pale titanium armor, green #6DFFB0 emitter lights, a small dark central service port, one dexterous manipulator arm folded on the right side, no cannon, no missile, no medical cross symbol, centered with 10% empty padding, no text, isolated PNG with transparent alpha.
+
+04 — ally-drone-laser.png · 256x256 · PNG alpha
+DESTINO: C:\Users\adolf\Desktop\teste2\assets\ally-drone-laser.png
+PROMPT: One single top-down friendly laser drone sprite, nose pointing to the right edge of the frame, strict orthographic view from directly above, sleek elongated interceptor body with one long spinal photon lance barrel, white ceramic and brushed titanium armor, violet #C79BFF energy channels, a white-hot emitter tip, two small rear stabilizer fins, no missile, no exhaust flame, clean readable silhouette at 48 px, centered with 10% empty padding, no text, isolated PNG with transparent alpha.
+
+05 — ally-drone-missile.png · 256x256 · PNG alpha
+DESTINO: C:\Users\adolf\Desktop\teste2\assets\ally-drone-missile.png
+PROMPT: One single top-down friendly missile-support drone sprite, nose pointing to the right edge of the frame, strict orthographic view from directly above, compact gunship body with two side-mounted missile pods, white ceramic and brushed titanium armor, amber #FFB454 pod caps and warning lights, subtle cyan #4FE3FF status strip, no visible missiles outside the pods, no exhaust flame, no shield ring, centered with 10% empty padding, no text, isolated PNG with transparent alpha.
+
+06 — ally-drone-collector.png · 256x256 · PNG alpha
+DESTINO: C:\Users\adolf\Desktop\teste2\assets\ally-drone-collector.png
+PROMPT: One single top-down friendly collector drone sprite, strict orthographic view from directly above, circular ring-shaped support body with three magnetic tractor prongs, white ceramic and brushed titanium shell, violet #9A7BFF and cyan #4FE3FF energy arcs, a small bright central core, no cannon, no missile, no visible beam, clean friendly silhouette, centered with 10% empty padding, no text, isolated PNG with transparent alpha.
+
+======================================================================
+LOTE B — QUATRO INIMIGOS NOVOS
+======================================================================
+
+07 — enemy-swarm.png · 256x256 · PNG alpha
+DESTINO: C:\Users\adolf\Desktop\teste2\assets\enemy-swarm.png
+PROMPT: One single top-down hostile swarm sprite, strict orthographic view from directly above, a tight cluster of THREE tiny dart-shaped swarmlings flying in formation, each with a glowing magenta #FF4F7B core and dark rust-red chitin armor, sharp forward prongs, one sprite containing the whole cluster, aggressive insect-like silhouette readable at 30 px, no exhaust flame, no projectile, centered with 10% empty padding, no text, isolated PNG with transparent alpha.
+
+08 — enemy-spitter.png · 256x256 · PNG alpha
+DESTINO: C:\Users\adolf\Desktop\teste2\assets\enemy-spitter.png
+PROMPT: One single top-down hostile spitter sprite, nose pointing to the right edge of the frame, strict orthographic view from directly above, bulbous organic artillery body with a short forward bio-cannon, dark rust-orange carapace, amber #FFB454 reactor sacs, magenta #FF4F7B exposed core, layered chitin plates and small vents, asymmetric organic silhouette distinct from the machines, no projectile, no smoke, no text, centered with 10% empty padding, isolated PNG with transparent alpha.
+
+09 — enemy-charger.png · 256x256 · PNG alpha
+DESTINO: C:\Users\adolf\Desktop\teste2\assets\enemy-charger.png
+PROMPT: One single top-down hostile charger sprite, nose pointing to the right edge of the frame, strict orthographic view from directly above, aggressive arrow-shaped ram body with two forward armor spikes, dark red and gunmetal plating, magenta #FF4F7B core eye, amber #FFB454 impact fins at the rear, heavy reinforced frontal wedge, clean charging silhouette readable at 46 px, no motion blur, no exhaust flame, no projectile, centered with 10% empty padding, no text, isolated PNG with transparent alpha.
+
+10 — enemy-healer.png · 256x256 · PNG alpha
+DESTINO: C:\Users\adolf\Desktop\teste2\assets\enemy-healer.png
+PROMPT: One single top-down hostile support parasite sprite, strict orthographic view from directly above, bulbous dark magenta orb with a central glowing maw and four thin drain tendrils, toxic magenta #FF7AD9 energy nodes, dark violet chitin shell, no green, no medical cross, no friendly symbol, sinister support-unit silhouette, clear that it is hostile, centered with 10% empty padding, no text, isolated PNG with transparent alpha.
+
+======================================================================
+CHECKLIST DE VALIDAÇÃO
+======================================================================
+
+[ ] 10 arquivos, nomes exatos, 256x256.
+[ ] Alpha 0 em todas as bordas; nada de fundo branco/preto.
+[ ] Drones claramente amigáveis (branco/titânio + ciano); parasita claramente hostil (magenta).
+[ ] Nenhuma cruz médica verde no inimigo healer.
+[ ] Swarm lido como três unidades juntas, não como um único dardo.
+[ ] Nada de texto, letra, número, logo ou marca d'água.
+[ ] Setas/nariz/cano para a direita.
+[ ] Sem chama de motor, projétil, escudo ou feixe (o código desenha).
+[ ] Nenhum prompt alterou código do jogo.
+
+Depois de gerar, basta salvar em assets/ com os nomes acima. O loader já
+detecta estes arquivos; os que faltarem continuam no fallback procedural.

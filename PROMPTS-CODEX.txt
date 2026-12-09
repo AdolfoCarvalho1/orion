@@ -1,0 +1,114 @@
+ORION // PROTOCOLO DE INTERCEPTAÇÃO — PACOTE DE ASSETS PARA O APP DO CODEX
+15 assets, um por geração. Cole o bloco de estilo uma vez e depois um bloco por vez.
+
+======================================================================
+BLOCO DE ESTILO — cole antes do primeiro prompt
+======================================================================
+
+Top-down 2D game asset for ORION, a dark sci-fi space shooter: strict orthographic view from directly above, the object axis-aligned with its nose or barrel pointing to the RIGHT edge of the frame, centered with 10% empty padding, flat 2D game sprite, no perspective, no ground shadow, no scene. Painted hard-sci-fi, semi-stylized realism, crisp silhouette readable at 48 px, dark gunmetal and brushed titanium, layered ceramic armor, fine panel lines, exposed conduits, strong upper-left rim light, deep black shadows on the object underside, emissive cyan #4FE3FF for player energy, amber #FFB454 for warnings and reactors, magenta #FF4F7B for hostile cores, hot orange #FF8A3D for heat. Clean edges, controlled detail, no text, no letters, no numbers, no logo, no watermark, no UI, no frame. Sprites are isolated on a fully transparent background, PNG with alpha 0 at every edge; asset 07 is the only opaque plate.
+
+======================================================================
+NEGATIVE PADRÃO — use em todos, exceto no asset 07 (fundo)
+======================================================================
+
+text, letters, numbers, logo, watermark, signature, UI, HUD, frame, border, background scene, floor, ground shadow, perspective, isometric, three-quarter view, cartoon, anime, toy, low-poly, photoreal, 3D render, blurry, noisy, duplicated object, cropped object, extra limbs, melted metal, lens flare, bloom outside the silhouette, drop shadow.
+
+======================================================================
+ORDEM DE GERAÇÃO
+======================================================================
+
+01–06 combate · 07 cenário · 08–11 coleta · 12–15 efeitos.
+Gere 01 e 02 primeiro, pare e aprove o estilo. Só então siga 03–15.
+Se o app não entregar alpha, refaça o mesmo prompt trocando "transparent background" por "flat pure green #00FF00 background, no shadow, no gradient" e avise; eu recorto.
+
+======================================================================
+LOTE A — COMBATE
+======================================================================
+
+01 — ship-player.png · 512x512 · 1:1 · PNG alpha
+DESTINO: C:\Users\adolf\Desktop\teste2\assets\ship-player.png
+PROMPT: One single top-down player interceptor sprite, nose pointing to the right edge of the frame, strict orthographic view from directly above, sleek delta-wing silhouette with a narrow forward fuselage, two small forward pulse cannons, one dark cockpit canopy, layered white ceramic and brushed titanium armor, thin cyan #4FE3FF energy channels along the wings and spine, small amber #FFB454 identification lights, subtle scorched panel edges and battle wear, strong upper-left rim light, deep shadow on the object underside, centered with 10% empty padding, no engine flame, no exhaust, no shield ring, no missiles, no text, isolated PNG with transparent alpha.
+
+02 — enemy-drone.png · 256x256 · 1:1 · PNG alpha
+DESTINO: C:\Users\adolf\Desktop\teste2\assets\enemy-drone.png
+PROMPT: One single top-down hostile drone sprite, nose pointing to the right edge of the frame, strict orthographic view from directly above, compact angular hexagonal body with two short forward prongs, one glowing magenta #FF4F7B eye at the center, dark rust-red and gunmetal armor, exposed cables, small amber #FFB454 warning dots, aggressive insect-like silhouette, strong upper-left rim light, centered with 10% empty padding, no exhaust, no projectile, no text, isolated PNG with transparent alpha.
+
+03 — enemy-interceptor.png · 256x256 · 1:1 · PNG alpha
+DESTINO: C:\Users\adolf\Desktop\teste2\assets\enemy-interceptor.png
+PROMPT: One single top-down hostile interceptor sprite, nose pointing to the right edge of the frame, strict orthographic view from directly above, narrow arrow-shaped silhouette with forward-swept blade wings, twin rear engine housings, hot orange #FF8A3D and magenta #FF4F7B emissive accents, dark gunmetal hull with scorched edges, lean and fast, strong upper-left rim light, centered with 10% empty padding, no exhaust flame, no projectile, no text, isolated PNG with transparent alpha.
+
+04 — enemy-bomber.png · 384x384 · 1:1 · PNG alpha
+DESTINO: C:\Users\adolf\Desktop\teste2\assets\enemy-bomber.png
+PROMPT: One single top-down hostile heavy bomber sprite, nose pointing to the right edge of the frame, strict orthographic view from directly above, broad armored hexagonal hull, two bulky missile pods flanking the center, one large amber #FFB454 reactor core, magenta #FF4F7B trim, layered dark steel plates, rivets and exposed conduits, bulky readable silhouette, strong upper-left rim light, centered with 10% empty padding, no exhaust, no bombs, no text, isolated PNG with transparent alpha.
+
+05 — enemy-turret.png · 256x256 · 1:1 · PNG alpha
+DESTINO: C:\Users\adolf\Desktop\teste2\assets\enemy-turret.png
+PROMPT: One single top-down orbital defense turret sprite, long cannon barrel pointing to the right edge of the frame, strict orthographic view from directly above, circular armored base with radial bolts and three stabilization fins, violet #9A7BFF energy capacitor, magenta #FF4F7B warning ring, dark gunmetal and brushed steel, battle-worn, strong upper-left rim light, centered with 10% empty padding, no laser beam, no projectile, no text, isolated PNG with transparent alpha.
+
+06 — boss-command-node.png · 1024x1024 · 1:1 · PNG alpha
+DESTINO: C:\Users\adolf\Desktop\teste2\assets\boss-command-node.png
+PROMPT: One single top-down omega command node sprite, strict orthographic view from directly above, radial armored core, large black-red sphere with one exposed central eye glowing magenta #FF4F7B, six blade-like armored arms radiating symmetrically, layered damaged plating, exposed conduits, a ring of amber #FFB454 warning lights, intricate panel lines, imposing and readable in silhouette, strong upper-left rim light, centered with 12% empty padding, no energy beams, no rings, no particles, no text, isolated PNG with transparent alpha.
+
+======================================================================
+LOTE B — CENÁRIO E COLETA
+======================================================================
+
+07 — bg-nebula-khepri.png · 1920x1080 · 16:9 · PNG opaco
+DESTINO: C:\Users\adolf\Desktop\teste2\assets\bg-nebula-khepri.png
+PROMPT: One single opaque deep-space environment plate for a top-down space shooter, dark navy-black void, subtle teal and amber nebula clouds concentrated near the edges, dense but low-contrast starfield, a faint distant planet limb in the lower-left corner, painted hard-sci-fi background, the central 60% kept dark and clean for gameplay, no ships, no stations, no debris, no text, no UI, no lens flare, no bright focal point in the center, 1920x1080, opaque PNG.
+
+08 — pickup-hull.png · 128x128 · 1:1 · PNG alpha
+DESTINO: C:\Users\adolf\Desktop\teste2\assets\pickup-hull.png
+PROMPT: One single small pickup token for a top-down space shooter, strict top-down view, hexagonal dark metal casing with a glowing green #6DFFB0 repair cross in the center, tiny amber bolts, a thin cyan rim light, floating, centered, no text, no outer glow outside the token, isolated PNG with transparent alpha.
+
+09 — pickup-shield.png · 128x128 · 1:1 · PNG alpha
+DESTINO: C:\Users\adolf\Desktop\teste2\assets\pickup-shield.png
+PROMPT: One single small pickup token for a top-down space shooter, strict top-down view, hexagonal dark metal casing with a glowing blue #79C8FF shield emitter and two concentric energy arcs in the center, tiny amber bolts, a thin cyan rim light, floating, centered, no text, no outer glow outside the token, isolated PNG with transparent alpha.
+
+10 — pickup-missile.png · 128x128 · 1:1 · PNG alpha
+DESTINO: C:\Users\adolf\Desktop\teste2\assets\pickup-missile.png
+PROMPT: One single small pickup token for a top-down space shooter, strict top-down view, hexagonal dark metal casing with a glowing amber #FFB454 cluster of two miniature missiles in the center, tiny amber bolts, a thin cyan rim light, floating, centered, no text, no outer glow outside the token, isolated PNG with transparent alpha.
+
+11 — pickup-overdrive.png · 128x128 · 1:1 · PNG alpha
+DESTINO: C:\Users\adolf\Desktop\teste2\assets\pickup-overdrive.png
+PROMPT: One single small pickup token for a top-down space shooter, strict top-down view, hexagonal dark metal casing with a glowing violet #C79BFF energy core and a small lightning bolt in the center, tiny amber bolts, a thin cyan rim light, floating, centered, no text, no outer glow outside the token, isolated PNG with transparent alpha.
+
+======================================================================
+LOTE C — EFEITOS
+======================================================================
+
+12 — fx-explosion-flash.png · 512x512 · 1:1 · PNG alpha
+DESTINO: C:\Users\adolf\Desktop\teste2\assets\fx-explosion-flash.png
+PROMPT: One single radial explosion flash sprite, strict top-down view, white-hot center, amber #FFB454 and magenta #FF4F7B flame tongues, a thin irregular shockwave ring, one frame only, no smoke, no debris, no ground, no text, centered, isolated PNG with transparent alpha.
+
+13 — projectile-pulse.png · 128x128 · 1:1 · PNG alpha
+DESTINO: C:\Users\adolf\Desktop\teste2\assets\projectile-pulse.png
+PROMPT: One single small player pulse bolt sprite, pointing to the right edge of the frame, strict top-down view, elongated cyan #4FE3FF plasma capsule with a white-hot core and a short tapered tail, tight glow contained inside the silhouette, no trail, no text, centered, isolated PNG with transparent alpha.
+
+14 — projectile-enemy.png · 128x128 · 1:1 · PNG alpha
+DESTINO: C:\Users\adolf\Desktop\teste2\assets\projectile-enemy.png
+PROMPT: One single hostile plasma orb sprite, strict top-down view, magenta #FF4F7B core with a white-hot center and a thin hot orange #FF8A3D rim, radial, no trail, no text, centered, isolated PNG with transparent alpha.
+
+15 — projectile-missile.png · 128x128 · 1:1 · PNG alpha
+DESTINO: C:\Users\adolf\Desktop\teste2\assets\projectile-missile.png
+PROMPT: One single small guided missile sprite, nose pointing to the right edge of the frame, strict top-down view, amber #FFB454 body, dark metal nose cone, four fins, no exhaust flame, no smoke, no text, centered, isolated PNG with transparent alpha.
+
+======================================================================
+COMO USAR
+======================================================================
+
+1. Abra o app de imagem do Codex e cole o BLOCO DE ESTILO antes do primeiro prompt.
+2. Cole um bloco por vez, começando por 01 e 02. Se o app tiver campo negativo, cole o NEGATIVE PADRÃO nele; se não, anexe ao fim do prompt.
+3. Salve com o nome exato e no DESTINO indicado. Não renomeie e não use upscale.
+4. Gere 01 e 02, pare e me mostre. Se o estilo estiver certo, siga 03–15 na ordem.
+5. Se vier fundo em vez de alpha, refaça o mesmo prompt com "flat pure green #00FF00 background, no shadow, no gradient" e me avise; eu recorto e converto.
+6. Se o app devolver 1024x1024 para tudo, mantenha a proporção 1:1 e me entregue assim; eu reduzo para o tamanho do contrato.
+
+======================================================================
+NÃO CRIAR
+======================================================================
+
+- Uma folha com vários objetos: um asset por geração.
+- HUD, texto, sombra de chão, fundo de cena ou moldura dentro dos sprites.
+- O que o jogo já desenha em código: grid, estrelas, nebulosa procedural, anéis do chefe, feixes, partículas, escudo, rastro do motor e explosões em partículas.
+- Variações de fase do chefe: o jogo aplica anéis, feixes e cor por código sobre o asset 06.
