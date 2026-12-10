@@ -88,9 +88,13 @@
       justDown: false,
       active: false,
       type: 'mouse',
-      lastMove: -1
+      lastMove: -1,
+      originX: 0,
+      originY: 0
     };
     this.anyInput = false;
+    this.stick = document.getElementById('flight-stick');
+    this.touchRadius = 52;
 
     var touchId = null;
     var rect = canvas.getBoundingClientRect();
@@ -119,6 +123,7 @@
       self.endFrame();
       self.pointer.down = false;
       self.pointer.rightDown = false;
+      self.showStick(false);
     };
     this._pointermove = function (e) {
       if (e.pointerType === 'touch' && e.pointerId !== touchId) return;
@@ -129,8 +134,20 @@
       self.pointer.active = true;
       self.pointer.lastMove = performance.now();
       self.anyInput = true;
+      if (e.pointerType === 'touch') {
+        var dx = self.pointer.x - self.pointer.originX;
+        var dy = self.pointer.y - self.pointer.originY;
+        var distance = Math.hypot(dx, dy);
+        var radius = self.touchRadius;
+        if (distance > radius) {
+          self.pointer.originX = self.pointer.x - dx * radius / distance;
+          self.pointer.originY = self.pointer.y - dy * radius / distance;
+        }
+        self.showStick(true);
+      }
     };
     this._pointerdown = function (e) {
+      if (document.body.dataset.state !== 'playing') return;
       if (touchId !== null && e.pointerId !== touchId) return;
       if (e.pointerType === 'touch') touchId = e.pointerId;
       self.pointer.x = e.clientX - rect.left;
@@ -144,6 +161,11 @@
         self.pointer.down = true;
         self.pointer.justDown = true;
       }
+      if (e.pointerType === 'touch') {
+        self.pointer.originX = self.pointer.x;
+        self.pointer.originY = self.pointer.y;
+        self.showStick(true);
+      }
       if (self.canvas.setPointerCapture && e.pointerId !== undefined) {
         try { self.canvas.setPointerCapture(e.pointerId); } catch (err) { /* noop */ }
       }
@@ -153,8 +175,12 @@
       if (e.pointerType === 'touch' && e.pointerId !== touchId) return;
       if (touchId !== null && e.pointerId !== touchId) return;
       touchId = null;
-      if (e.button === 2) self.pointer.rightDown = false;
+      if (e.type === 'pointercancel' || e.type === 'lostpointercapture') {
+        self.pointer.down = false;
+        self.pointer.rightDown = false;
+      } else if (e.button === 2) self.pointer.rightDown = false;
       else self.pointer.down = false;
+      if (e.pointerType === 'touch') self.showStick(false);
     };
     this._contextmenu = function (e) { e.preventDefault(); };
 
@@ -165,8 +191,22 @@
     canvas.addEventListener('pointerdown', this._pointerdown, { passive: false });
     window.addEventListener('pointerup', this._pointerup);
     window.addEventListener('pointercancel', this._pointerup);
+    canvas.addEventListener('lostpointercapture', this._pointerup);
     canvas.addEventListener('contextmenu', this._contextmenu);
     window.addEventListener('resize', this._refreshRect);
+  };
+
+  JV.Input.prototype.showStick = function (active) {
+    var stick = this.stick;
+    if (!stick || stick.hidden) return;
+    if (active) {
+      var p = this.pointer;
+      stick.style.setProperty('--anchor-x', p.originX + 'px');
+      stick.style.setProperty('--anchor-y', p.originY + 'px');
+      stick.style.setProperty('--thumb-x', (p.x - p.originX) + 'px');
+      stick.style.setProperty('--thumb-y', (p.y - p.originY) + 'px');
+    }
+    stick.dataset.active = String(active);
   };
 
   JV.Input.prototype.isDown = function () {
@@ -178,6 +218,15 @@
     return false;
   };
   JV.Input.prototype.axis = function () {
+    var pointer = this.pointer;
+    if (pointer.down && pointer.type === 'touch') {
+      var dx = pointer.x - pointer.originX, dy = pointer.y - pointer.originY;
+      var distance = Math.hypot(dx, dy);
+      var deadZone = 7;
+      if (distance <= deadZone) return { x: 0, y: 0 };
+      var strength = Math.min(1, (distance - deadZone) / (this.touchRadius - deadZone));
+      return { x: dx * strength / distance, y: dy * strength / distance };
+    }
     var x = 0, y = 0;
     if (this.isDown('KeyA', 'ArrowLeft')) x -= 1;
     if (this.isDown('KeyD', 'ArrowRight')) x += 1;

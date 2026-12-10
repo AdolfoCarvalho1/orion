@@ -6,6 +6,9 @@
 
   function HUD() {
     this.cockpit = new JV.Cockpit();
+    this.touchReadouts = ['dash', 'missile', 'purge', 'overdrive'].map(function (action) {
+      return document.getElementById('touch-' + action);
+    });
     var id = function (x) { return document.getElementById(x); };
     this.el = {
       root: id('hud'),
@@ -77,10 +80,7 @@
       xpLevel: id('xp-level'),
       xpTrack: id('xp-track'),
       xpFill: id('xp-fill'),
-      xpNum: id('xp-num'),
-      btnHud: id('btn-hud'),
-
-      bootBest: id('boot-best')
+      xpNum: id('xp-num')
     };
 
     this.weaponSlots = Array.from(document.querySelectorAll('.weapon-slot'), function (slot) {
@@ -147,7 +147,6 @@
 
   HUD.prototype.updateBest = function () {
     if (this.el.best) this.el.best.textContent = JV.pad(this.best, 6);
-    if (this.el.bootBest) this.el.bootBest.textContent = 'RECORDE ' + JV.pad(this.best, 6);
   };
 
   HUD.prototype.log = function (msg, tone) {
@@ -278,6 +277,21 @@
       this.setModuleState(e.modOd.parentNode, '');
     }
 
+    if (JV.coarsePointer) {
+      var labels = [
+        dashReady ? 'Pronto' : p.energy < p.dashCost ? 'Sem energia' : Math.ceil(p.dashCd) + ' s',
+        p.missiles + '/' + p.maxMissiles,
+        p.ventCd > 0 ? 'Recarga' : Math.round(p.heat) + '% calor',
+        p.odTime > 0 ? 'Ativo' : p.overdrive >= 100 ? 'Pronto' : Math.floor(p.overdrive) + '%'
+      ];
+      var ready = [dashReady, p.missiles > 0 && p.missileCd <= 0, p.ventCd <= 0 && p.heat > 8, p.overdrive >= 100 && p.odTime <= 0];
+      this.touchReadouts.forEach(function (readout, i) {
+        if (readout.textContent !== labels[i]) readout.textContent = labels[i];
+        var state = ready[i] ? 'true' : 'false';
+        if (readout.parentElement.dataset.ready !== state) readout.parentElement.dataset.ready = state;
+      });
+    }
+
     e.loadPulse.textContent = p.weaponLabel() + ' · ' + (p.overheat ? 'PURGA [R]' : Math.round(p.heat) + '%');
     e.loadMissile.textContent = p.missiles + '/' + p.maxMissiles;
     e.loadDash.textContent = dashReady ? 'PRONTO' : (p.dashCd > 0 ? 'RECARGA ' + p.dashCd.toFixed(1) + 's' : 'ENERGIA INSUFICIENTE');
@@ -332,7 +346,7 @@
       e.powerOd.textContent = p.odTime > 0 ? 'OVERDRIVE ATIVO' : (p.overdrive >= 100 ? 'OVERDRIVE Q' : 'OVERDRIVE ' + Math.floor(p.overdrive) + '%');
       e.powerOd.className = 'pchip' + (p.odTime > 0 || p.overdrive >= 100 ? ' hot' : '');
     }
-    if (e.xpLevel) e.xpLevel.textContent = 'NÍVEL ' + world.level + ' · CASCO ' + (JV.FleetArt.stage(world.level) + 1);
+    if (e.xpLevel) e.xpLevel.textContent = 'NÍVEL ' + world.level + (JV.coarsePointer ? '' : ' · CASCO ' + (JV.FleetArt.stage(world.level) + 1));
     if (e.xpFill) {
       var xpK = JV.clamp(world.xp / world.xpNext, 0, 1);
       e.xpFill.style.transform = 'scaleX(' + xpK.toFixed(3) + ')';

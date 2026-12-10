@@ -110,7 +110,7 @@
   };
 
   World.prototype.screenToWorld = function (x, y) {
-    return { x: x + this.camX, y: y + this.camY };
+    return { x: x / this.game.zoom + this.camX, y: y / this.game.zoom + this.camY };
   };
 
   World.prototype.reset = function () {
@@ -1234,7 +1234,8 @@
         return;
       }
     } else if (!autoAim && input.pointer.active && input.pointer.type !== 'touch') {
-      x = input.pointer.x + this.camX; y = input.pointer.y + this.camY;
+      var screenAim = this.screenToWorld(input.pointer.x, input.pointer.y);
+      x = screenAim.x; y = screenAim.y;
     } else {
       return;
     }

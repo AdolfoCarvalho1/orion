@@ -66,12 +66,16 @@
   Arka.prototype.place = function () {
     var w = this.world;
     var bounds = w.bounds;
-    var portrait = w.w <= 720 && w.h > w.w;
-    this.renderWidth = Math.min(w.w * 0.56, w.h < 500 ? 260 : 352);
+    var portrait = w.game.w <= 720 && w.game.h > w.game.w;
+    this.renderWidth = JV.coarsePointer
+      ? Math.min(w.game.w * 0.39, portrait ? 180 : 155) / w.game.zoom
+      : Math.min(w.w * 0.56, w.h < 500 ? 260 : 352);
     this.scale = this.renderWidth / 213;
     var edge = JV.clamp(w.w * 0.034, 14, 57);
     var anchorX = w.camX + w.w - edge - this.renderWidth / 2;
-    var anchorY = w.camY + Math.max(portrait ? 188 : 124, w.h * 0.23) + Math.sin(w.time * 1.35) * 3;
+    var formationY = JV.coarsePointer ? Math.max(portrait ? 134 : 104, w.game.h * 0.20) / w.game.zoom
+      : Math.max(portrait ? 188 : 124, w.h * 0.23);
+    var anchorY = w.camY + formationY + Math.sin(w.time * 1.35) * 3;
     var half = this.renderWidth / 2;
     this.x = JV.clamp(anchorX, bounds.x + half, bounds.x + bounds.w - half);
     this.y = JV.clamp(anchorY, bounds.y + 62, bounds.y + bounds.h - 62);

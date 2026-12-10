@@ -126,28 +126,9 @@
     }
 
     var bounds = this.world.bounds;
-    var ax = 0, ay = 0;
-    var target = null;
-
-    if (input.pointer.type === 'touch' || this.touchMode) {
-      this.touchMode = true;
-      if (input.pointer.down) {
-        target = { x: input.pointer.x + this.world.camX, y: input.pointer.y - 64 + this.world.camY };
-      }
-    }
-
-    if (target) {
-      var dx = target.x - this.x;
-      var dy = target.y - this.y;
-      var d = Math.hypot(dx, dy);
-      if (d > 14) {
-        ax = dx / d;
-        ay = dy / d;
-      }
-    } else {
-      var axis = input.axis();
-      ax = axis.x; ay = axis.y;
-    }
+    var axis = input.axis();
+    var ax = axis.x, ay = axis.y;
+    if (input.pointer.type === 'touch') this.touchMode = true;
 
     // mira: por padrão, travamento automático no hostil mais próximo.
     // O mouse só volta a mandar quando o Senhor desliga a mira automática com T.
@@ -171,7 +152,8 @@
     } else {
       this.aimTarget = null;
       if (!this.autoAim && pointerFresh && input.pointer.type !== 'touch') {
-        this.aim = JV.angleTo(this.x, this.y, input.pointer.x + this.world.camX, input.pointer.y + this.world.camY);
+        var screenAim = this.world.screenToWorld(input.pointer.x, input.pointer.y);
+        this.aim = JV.angleTo(this.x, this.y, screenAim.x, screenAim.y);
       } else if (!this.autoAim && (ax !== 0 || ay !== 0)) {
         this.aim = Math.atan2(ay, ax);
       }
@@ -209,8 +191,10 @@
         var maxSpeed = 382 * this.speedMult * (this.odTime > 0 ? 1.14 : 1);
         var tvx = ax * maxSpeed;
         var tvy = ay * maxSpeed;
-        this.vx = JV.damp(this.vx, tvx, ax || ay ? 11 : 6.5, dt);
-        this.vy = JV.damp(this.vy, tvy, ax || ay ? 11 : 6.5, dt);
+        var moving = ax !== 0 || ay !== 0;
+        var response = this.touchMode ? (moving ? 16 : 13) : (moving ? 11 : 6.5);
+        this.vx = JV.damp(this.vx, tvx, response, dt);
+        this.vy = JV.damp(this.vy, tvy, response, dt);
         this.x += this.vx * dt;
         this.y += this.vy * dt;
         this.spawnTrail(dt, false);
@@ -266,7 +250,7 @@
     }
 
     // disparo primário: no modo automático, dispara sozinho quando há alvo travado
-    var wantFire = input.isDown('Space') || input.pointer.down || ((this.autoAim || this.touchMode) && !!this.aimTarget);
+    var wantFire = input.isDown('Space') || (input.pointer.type !== 'touch' && input.pointer.down) || ((this.autoAim || this.touchMode) && !!this.aimTarget);
     if (wantFire && !this.overheat) {
       this.firePrimary();
     }

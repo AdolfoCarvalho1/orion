@@ -5,12 +5,14 @@
   var JV = window.JV;
   var STEP = 1 / 60;
 
-  function Game() {
+  function Game(updateView) {
+    this.updateView = updateView;
     this.canvas = document.getElementById('stage');
     this.ctx = this.canvas.getContext('2d', { alpha: false });
     this.w = window.innerWidth;
     this.h = window.innerHeight;
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.dpr = 1;
+    this.zoom = 1;
     this.state = 'boot';
     this.research = JV.ArkaResearch.load();
     this.last = 0;
@@ -36,26 +38,18 @@
     this.hud = new JV.HUD();
     this.world = new JV.World(this);
     this.hudCompact = JV.storage.get('orion.hud', 'compact') !== 'full';
-    this.applyHudMode();
+    this.updateView({
+      compact: this.hudCompact,
+      muted: this.audio.muted,
+      best: JV.pad(this.hud.best, 6)
+    });
     this.upgradeChoices = [];
     this.upgradeContext = 'levelup';
-
-    this.screens = {
-      boot: document.getElementById('screen-boot'),
-      pause: document.getElementById('screen-pause'),
-      gameover: document.getElementById('screen-gameover'),
-      upgrade: document.getElementById('screen-upgrade'),
-      hangar: document.getElementById('screen-hangar')
-    };
 
     this.hangar = new JV.Hangar(this);
     this.applyResize();
     this.bind();
-    this.bindCustomization();
-    if (JV.coarsePointer) {
-      var tc = document.getElementById('touch-controls');
-      if (tc) tc.hidden = false;
-    }
+    this.updateCustomization();
     this.canvas.classList.add('ready');
     this.loop = this.loop.bind(this);
     requestAnimationFrame(this.loop);
@@ -70,16 +64,22 @@
   }
 
   Game.prototype.applyResize = function () {
-    this.w = window.innerWidth;
-    this.h = window.innerHeight;
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
-    this.canvas.width = Math.round(this.w * this.dpr);
-    this.canvas.height = Math.round(this.h * this.dpr);
-    this.canvas.style.width = this.w + 'px';
-    this.canvas.style.height = this.h + 'px';
-    this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    this.ctx.imageSmoothingEnabled = true;
-    this.world.resize(this.w, this.h);
+    var width = this.canvas.clientWidth || window.innerWidth;
+    var height = this.canvas.clientHeight || window.innerHeight;
+    var zoom = JV.coarsePointer ? (height >= width ? 0.78 : 0.84) : 1;
+    var dpr = Math.min(window.devicePixelRatio || 1, JV.coarsePointer ? 1.5 : 2);
+    if (this.canvas.width !== Math.round(width * dpr) || this.canvas.height !== Math.round(height * dpr) ||
+        this.zoom !== zoom || width !== this.w || height !== this.h) {
+      this.input.clear();
+      this.w = width;
+      this.h = height;
+      this.zoom = zoom;
+      this.dpr = dpr;
+      this.canvas.width = Math.round(width * dpr);
+      this.canvas.height = Math.round(height * dpr);
+      this.ctx.imageSmoothingEnabled = true;
+      this.world.resize(width / zoom, height / zoom);
+    }
     this.input._refreshRect();
     this.resizePending = false;
   };
@@ -89,6 +89,7 @@
 
     window.addEventListener('resize', function () { self.resizePending = true; });
     window.addEventListener('orientationchange', function () { self.resizePending = true; });
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { self.resizePending = true; });
 
     window.addEventListener('keydown', function (e) {
       if (e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -136,168 +137,73 @@
       JV.storage.set('orion.best', self.hud.best);
     });
 
-    function bindControl(button, run) {
-      var secondaryPointer = null;
-      button.addEventListener('click', function (event) {
-        if (event.pointerId === secondaryPointer) { secondaryPointer = null; return; }
-        run();
-      });
-      if (!button.closest('.combat-dock')) return;
-
-      // Um segundo dedo não gera click enquanto o primeiro arrasta no campo.
-      button.addEventListener('pointerdown', function () { secondaryPointer = null; });
-      button.addEventListener('pointerup', function (event) {
-        if (event.pointerType !== 'touch' || event.isPrimary || button.disabled) return;
-        var hit = document.elementFromPoint(event.clientX, event.clientY);
-        if (hit && button.contains(hit)) {
-          secondaryPointer = event.pointerId;
-          run();
-        }
-      });
-    }
-
-    document.querySelectorAll('[data-action]').forEach(function (btn) {
-      bindControl(btn, function () {
-        var action = btn.getAttribute('data-action');
-        self.audio.sfx('ui');
-        if (action === 'start' || action === 'restart') self.start();
-        else if (action === 'resume') self.resume();
-        else if (action === 'pause') self.pause();
-        else if (action === 'abort' || action === 'menu') self.toMenu();
-        else if (action === 'missile') self.input.pressed.add('KeyE');
-        else if (action === 'overdrive') self.input.pressed.add('KeyQ');
-        else if (action === 'dash') self.input.pressed.add('ShiftLeft');
-        else if (action === 'purge') self.input.pressed.add('KeyR');
-      });
-    });
-
-    var muteBtn = document.getElementById('btn-mute');
-    if (muteBtn) {
-      muteBtn.addEventListener('click', function (e) { e.stopPropagation(); self.toggleMute(); });
-    }
-    var pauseBtn = document.getElementById('btn-pause');
-    if (pauseBtn) {
-      pauseBtn.addEventListener('click', function (e) {
-        e.stopPropagation();
-        if (self.state === 'playing') self.pause();
-        else if (self.state === 'paused') self.resume();
-      });
-    }
-    var hudBtn = document.getElementById('btn-hud');
-    if (hudBtn) {
-      hudBtn.addEventListener('click', function (e) {
-        e.stopPropagation();
-        self.toggleHud();
-      });
-    }
-    if (this.canvas) {
-      this.canvas.addEventListener('pointerdown', function () { self.audio.resume(); }, { passive: true });
-    }
-    this.updateMuteLabel();
+    this.canvas.addEventListener('pointerdown', function () { self.audio.resume(); }, { passive: true });
   };
 
-  Game.prototype.bindCustomization = function () {
-    var self = this;
-    var palette = document.getElementById('ship-color');
-    var profile = document.getElementById('flight-profile');
-    var trim = document.getElementById('ship-trim');
-    trim.value = this.shipTrim;
-    trim.addEventListener('change', function () {
-      self.shipTrim = trim.value;
-      JV.storage.set('orion.shipTrim', trim.value);
-    });
-    var swatch = document.getElementById('ship-swatch');
-    var description = document.getElementById('profile-description');
-    palette.value = this.shipPalette;
-    profile.value = this.flightProfile;
+  var maneuverKeys = { missile: 'KeyE', overdrive: 'KeyQ', dash: 'ShiftLeft', purge: 'KeyR' };
 
-    function update() {
-      self.shipPalette = palette.value;
-      self.shipColor = JV.SHIP_COLORS[palette.value];
-      self.flightProfile = profile.value;
-      swatch.style.setProperty('--ship-swatch', self.shipColor);
-      description.textContent = JV.FLIGHT_PROFILES[profile.value].desc;
+  Game.prototype.dispatch = function (action) {
+    if (action === 'pause') {
+      this.pause();
+      return;
     }
-    palette.addEventListener('change', function () { update(); JV.storage.set('orion.shipColor', palette.value); });
-    profile.addEventListener('change', function () { update(); JV.storage.set('orion.flightProfile', profile.value); });
-    update();
+    this.audio.sfx('ui');
+    if (action === 'start' || action === 'restart') this.start();
+    else if (action === 'resume') this.resume();
+    else if (action === 'abort' || action === 'menu') this.toMenu();
+    else if (this.state === 'playing' && Object.hasOwn(maneuverKeys, action)) this.input.pressed.add(maneuverKeys[action]);
   };
 
-  Game.prototype.updateMuteLabel = function () {
-    var muteBtn = document.getElementById('btn-mute');
-    if (!muteBtn) return;
-    muteBtn.textContent = this.audio.muted ? 'SOM OFF' : 'SOM ON';
-    muteBtn.setAttribute('aria-pressed', this.audio.muted ? 'true' : 'false');
+  Game.prototype.customize = function (field, value) {
+    if (field === 'color' && Object.hasOwn(JV.SHIP_COLORS, value)) {
+      this.shipPalette = value;
+      this.shipColor = JV.SHIP_COLORS[value];
+      JV.storage.set('orion.shipColor', value);
+    } else if (field === 'profile' && Object.hasOwn(JV.FLIGHT_PROFILES, value)) {
+      this.flightProfile = value;
+      JV.storage.set('orion.flightProfile', value);
+    } else if (field === 'trim' && ['titanium', 'ceramic', 'stealth'].includes(value)) {
+      this.shipTrim = value;
+      JV.storage.set('orion.shipTrim', value);
+    }
+    this.updateCustomization();
+  };
+
+  Game.prototype.updateCustomization = function () {
+    this.updateView({ customization: {
+      color: this.shipPalette,
+      trim: this.shipTrim,
+      profile: this.flightProfile,
+      swatch: this.shipColor,
+      description: JV.FLIGHT_PROFILES[this.flightProfile].desc
+    } });
   };
 
   Game.prototype.toggleMute = function () {
     this.audio.ensure();
     this.audio.toggleMute();
-    this.updateMuteLabel();
+    this.updateView({ muted: this.audio.muted });
     if (!this.audio.muted) this.audio.sfx('ui');
-  };
-
-  Game.prototype.applyHudMode = function () {
-    if (!this.hud || !this.hud.el.root) return;
-    this.hud.el.root.classList.toggle('compact', !!this.hudCompact);
-    var btn = document.getElementById('btn-hud');
-    if (btn) {
-      btn.textContent = this.hudCompact ? 'HUD MIN' : 'HUD MAX';
-      btn.setAttribute('aria-pressed', this.hudCompact ? 'true' : 'false');
-      btn.setAttribute('aria-label', this.hudCompact ? 'HUD compacto ativo; expandir HUD' : 'HUD completo ativo; compactar HUD');
-    }
   };
 
   Game.prototype.toggleHud = function () {
     this.hudCompact = !this.hudCompact;
     JV.storage.set('orion.hud', this.hudCompact ? 'compact' : 'full');
-    this.applyHudMode();
+    this.updateView({ compact: this.hudCompact });
     this.audio.ensure();
     this.audio.sfx('ui');
   };
 
-  Game.prototype.showScreen = function (name) {
+  Game.prototype.showScreen = function (name, focus) {
     this.input.clear();
-    this.hud.el.root.inert = true;
-    for (var key in this.screens) {
-      if (this.screens[key]) this.screens[key].hidden = key !== name;
-    }
+    this.updateView({ screen: name, inactive: true, focus: focus || null });
   };
 
   Game.prototype.hideScreens = function () {
-    this.hud.el.root.inert = false;
-    for (var key in this.screens) {
-      if (this.screens[key]) this.screens[key].hidden = true;
-    }
+    this.updateView({ screen: null, inactive: false, focus: '#stage' });
   };
 
-  Game.prototype.makeUpgradeCard = function (u, index) {
-    var self = this;
-    var btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'upgrade-card';
-    btn.style.setProperty('--accent', u.color);
-    btn.setAttribute('data-index', String(index));
-    btn.setAttribute('aria-keyshortcuts', String(index + 1));
-
-    var tag = document.createElement('span');
-    tag.className = 'uc-tag';
-    tag.textContent = u.tag;
-    var icon = document.createElement('span');
-    icon.className = 'uc-icon';
-    icon.setAttribute('aria-hidden', 'true');
-    var illustration = document.createElement('img');
-    illustration.width = illustration.height = 44;
-    illustration.alt = '';
-    illustration.decoding = 'async';
-    illustration.onerror = function () { icon.textContent = u.icon; };
-    illustration.src = JV.Assets.equipmentPath(u);
-    icon.appendChild(illustration);
-    var name = document.createElement('span');
-    name.className = 'uc-name';
-    name.textContent = u.name;
-    var desc = document.createElement('span');
-    desc.className = 'uc-desc';
+  Game.prototype.upgradeCard = function (u) {
     var count = JV.upgradeLevel(this.world.player, u);
     var next = u.levelDesc && u.levelDesc[count];
     if (u.specialty) {
@@ -308,30 +214,16 @@
         u.id === 'drone_collector' ? '+90 no raio de coleta.' : 'Mais dano e disparos mais rápidos.';
       next = 'Nv' + (count + 1) + ': nova blindagem. ' + benefit;
     }
-    desc.textContent = next || u.desc;
-    var stack = document.createElement('span');
-    stack.className = 'uc-stack';
-    stack.textContent = u.max === Infinity ? 'REABASTECIMENTO' : 'NÍVEL ' + count + ' / ' + u.max;
-    var key = document.createElement('span');
-    key.className = 'uc-key';
-    key.setAttribute('aria-hidden', 'true');
-    key.textContent = String(index + 1);
-
-    btn.appendChild(tag);
-    btn.appendChild(icon);
-    btn.appendChild(name);
-    btn.appendChild(desc);
-    btn.appendChild(stack);
-    btn.appendChild(key);
-    btn.addEventListener('click', function () { self.chooseUpgrade(index); });
-    return btn;
+    return {
+      id: u.id, name: u.name, tag: u.tag, icon: u.icon, color: u.color,
+      image: JV.Assets.equipmentPath(u),
+      description: next || u.desc,
+      stack: u.max === Infinity ? 'REABASTECIMENTO' : 'NÍVEL ' + count + ' / ' + u.max
+    };
   };
 
   Game.prototype.showUpgrade = function (reason) {
     if (this.state !== 'playing' || !this.world.player) return;
-    var host = document.getElementById('upgrade-cards');
-    if (!host) return;
-
     var choices = JV.pickUpgrades(this.world.player);
     if (!choices.length) return;
 
@@ -341,43 +233,17 @@
     document.body.dataset.state = 'upgrade';
     this.audio.duck(true);
 
-    var title = document.getElementById('upgrade-title');
-    var lead = document.getElementById('upgrade-lead');
-    if (title) title.textContent = this.upgradeContext === 'levelup' ? 'SUBA DE NÍVEL' : 'INSTALE UMA MELHORIA';
-    if (lead) {
-      var pendingTxt = this.world.levelQueue > 0 ? ' · +' + this.world.levelQueue + (this.world.levelQueue === 1 ? ' nível pendente' : ' níveis pendentes') : '';
-      lead.textContent = this.upgradeContext === 'levelup'
+    var leveling = this.upgradeContext === 'levelup';
+    var pending = this.world.levelQueue;
+    var pendingTxt = pending > 0 ? ' · +' + pending + (pending === 1 ? ' nível pendente' : ' níveis pendentes') : '';
+    this.updateView({ upgrade: {
+      title: leveling ? 'SUBA DE NÍVEL' : 'INSTALE UMA MELHORIA',
+      lead: leveling
         ? 'Nível ' + this.world.level + pendingTxt + '. Escolha uma das cinco melhorias.'
-        : 'Setor limpo. Escolha um módulo para a interceptor antes da próxima horda.';
-    }
-
-    host.textContent = '';
-    var groups = [
-      { id: 'owned', title: 'Melhorar itens instalados', choices: choices.slice(0, 3), offset: 0 },
-      { id: 'new', title: 'Instalar itens novos', choices: choices.slice(3), offset: 3 }
-    ];
-    groups.forEach(function (group) {
-      var section = document.createElement('section');
-      section.className = 'upgrade-group';
-      section.dataset.kind = group.id;
-      var heading = document.createElement('h3');
-      heading.id = 'upgrade-group-' + group.id;
-      heading.textContent = group.title;
-      var cards = document.createElement('div');
-      cards.className = 'upgrade-group-cards';
-      cards.setAttribute('role', 'group');
-      cards.setAttribute('aria-labelledby', heading.id);
-      group.choices.forEach(function (choice, index) {
-        cards.appendChild(this.makeUpgradeCard(choice, group.offset + index));
-      }, this);
-      section.append(heading, cards);
-      host.appendChild(section);
-    }, this);
-    this.showScreen('upgrade');
-    var first = host.querySelector('.upgrade-card');
-    if (first) {
-      try { first.focus({ preventScroll: true }); } catch (e) { try { first.focus(); } catch (err) {} }
-    }
+        : 'Setor limpo. Escolha um módulo para a interceptor antes da próxima horda.',
+      cards: choices.map(this.upgradeCard, this)
+    } });
+    this.showScreen('upgrade', '.upgrade-card');
     this.world.hud.announce('NÍVEL ' + this.world.level, 'ESCOLHA UM MÓDULO', 'good', 1.2);
   };
 
@@ -409,13 +275,6 @@
       this.world.pendingUpgrade = 0.45;
     }
     this.world.hud.announce(u.name, u.tag + ' · INSTALADO', 'good', 1.2);
-    this.canvas.focus({ preventScroll: true });
-  };
-
-  Game.prototype.focusAction = function (action) {
-    var el = document.querySelector('[data-action="' + action + '"]');
-    if (!el) return;
-    try { el.focus({ preventScroll: true }); } catch (e) { try { el.focus(); } catch (err) {} }
   };
 
   Game.prototype.start = function () {
@@ -428,7 +287,6 @@
     this.hideScreens();
     document.body.dataset.state = 'playing';
     document.body.classList.remove('critical');
-    this.canvas.focus({ preventScroll: true });
     this.state = 'playing';
     this.last = 0;
     this.acc = 0;
@@ -445,10 +303,9 @@
     if (this.state !== 'playing') return;
     this.state = 'paused';
     document.body.dataset.state = 'paused';
-    this.showScreen('pause');
+    this.updateView({ pause: this.missionStats() });
+    this.showScreen('pause', '[data-action="resume"]');
     this.audio.duck(true);
-    this.fillPauseStats();
-    this.focusAction('resume');
     if (!auto) this.audio.sfx('ui');
   };
 
@@ -457,7 +314,6 @@
     this.state = 'playing';
     document.body.dataset.state = 'playing';
     this.hideScreens();
-    this.canvas.focus({ preventScroll: true });
     this.audio.duck(false);
     this.audio.resume();
     this.last = 0;
@@ -465,13 +321,15 @@
     this.audio.sfx('ui');
   };
 
-  Game.prototype.fillPauseStats = function () {
+  Game.prototype.missionStats = function () {
     var w = this.world;
-    var id = function (x) { return document.getElementById(x); };
-    id('pause-wave').textContent = JV.pad(w.wave, 2);
-    id('pause-score').textContent = JV.pad(Math.round(w.score), 6);
-    id('pause-kills').textContent = w.kills;
-    id('pause-acc').textContent = (w.stats.shots ? Math.min(100, Math.round((w.stats.hits / w.stats.shots) * 100)) : 0) + '%';
+    var accuracy = w.stats.shots ? Math.min(100, Math.round(w.stats.hits / w.stats.shots * 100)) : 0;
+    return {
+      wave: JV.pad(w.wave, 2),
+      score: JV.pad(Math.round(w.score), 6),
+      kills: w.kills,
+      acc: accuracy + '%'
+    };
   };
 
   Game.prototype.gameOver = function () {
@@ -479,25 +337,21 @@
     this.state = 'gameover';
     document.body.dataset.state = 'gameover';
     this.hud.cockpit.update(this.world);
-    this.hud.el.root.inert = true;
+    this.updateView({ inactive: true });
     this.input.clear();
     this.gameoverAt = performance.now();
     this.gameoverShown = false;
     this.audio.stopMusic(0.5);
 
     var w = this.world;
-    var p = w.player;
-    var id = function (x) { return document.getElementById(x); };
-    var acc = w.stats.shots ? Math.min(100, Math.round((w.stats.hits / w.stats.shots) * 100)) : 0;
     var score = Math.round(w.score);
-
+    var record;
     if (score > this.hud.best || score > this.runStartBest) {
       this.hud.best = score;
-      JV.storage.set('orion.best', score);
       this.hud.updateBest();
-      id('go-record').textContent = 'NOVO RECORDE PESSOAL · ' + JV.pad(score, 6);
+      record = 'NOVO RECORDE PESSOAL · ' + JV.pad(score, 6);
     } else {
-      id('go-record').textContent = 'RECORDE PESSOAL PRESERVADO · ' + JV.pad(this.hud.best, 6);
+      record = 'RECORDE PESSOAL PRESERVADO · ' + JV.pad(this.hud.best, 6);
     }
 
     var rank, comment;
@@ -507,37 +361,34 @@
     else if (score >= 2500) { rank = 'C'; comment = 'O Senhor pode tentar novamente. Eu, naturalmente, não tenho escolha.'; }
     else { rank = 'D'; comment = 'Registrei a tentativa. Com o devido respeito, sugiro mais impulsos e menos colisões.'; }
 
-    id('go-wave').textContent = JV.pad(w.wave, 2);
-    id('go-score').textContent = JV.pad(score, 6);
-    id('go-kills').textContent = w.kills;
-    id('go-acc').textContent = acc + '%';
-    id('go-time').textContent = JV.clock(w.time);
-    id('go-dmg').textContent = JV.commas(Math.round(w.stats.damageTaken));
-    id('go-rank').textContent = rank;
-    id('go-comment').textContent = comment;
     var earned = w.expedition.runCores;
-    id('go-lead').textContent = 'A missão rendeu ' + earned + (earned === 1 ? ' núcleo' : ' núcleos') + ' de pesquisa. Saldo total ' + this.research.cores + '.';
+    var lead = 'A missão rendeu ' + earned + (earned === 1 ? ' núcleo' : ' núcleos') +
+      ' de pesquisa. Saldo total ' + this.research.cores + '.';
+    this.updateView({ result: Object.assign(this.missionStats(), {
+      time: JV.clock(w.time),
+      dmg: JV.commas(Math.round(w.stats.damageTaken)),
+      rank: rank,
+      comment: comment,
+      record: record,
+      lead: lead
+    }) });
     JV.storage.set('orion.best', this.hud.best);
-
-    if (p) void p;
   };
 
   Game.prototype.showGameOver = function () {
     if (this.gameoverShown) return;
     this.gameoverShown = true;
-    this.showScreen('gameover');
-    this.focusAction('restart');
+    this.showScreen('gameover', '[data-action="restart"]');
   };
 
   Game.prototype.toMenu = function () {
-    this.hideScreens();
     this.state = 'boot';
     document.body.dataset.state = 'boot';
     document.body.classList.remove('critical');
     this.audio.stopMusic(0.4);
     this.world.reset();
-    this.showScreen('boot');
-    this.focusAction('start');
+    this.updateView({ best: JV.pad(this.hud.best, 6) });
+    this.showScreen('boot', '#btn-start');
   };
 
   Game.prototype.loop = function (ts) {
@@ -577,6 +428,7 @@
     ctx.clearRect(0, 0, w, h);
 
     ctx.save();
+    ctx.scale(this.zoom, this.zoom);
     if (this.state === 'playing' || this.state === 'paused') this.fx.applyShake(ctx);
     this.world.draw(ctx, this.state === 'paused' ? 0.0001 : dt);
     ctx.restore();
@@ -585,77 +437,81 @@
 
   /* ---------------- boot ---------------- */
 
-  var game = new Game();
-  window.__ORION__ = game;
-  window.JARVIS = game;
+  JV.startGame = function (updateView) {
+    if (window.__ORION__) return window.__ORION__;
+    var game = new Game(updateView);
+    window.__ORION__ = game;
+    window.JARVIS = game;
 
-  window.__JARVIS__ = {
-    get state() { return game.state; },
-    get wave() { return game.world.wave; },
-    get score() { return Math.round(game.world.score); },
-    get enemies() { return game.world.enemies.length; },
-    get bullets() { return game.world.bullets.length; },
-    get hull() { return game.world.player ? game.world.player.hull : 0; },
-    get fps() { return Math.round(game.fps); },
-    errors: function () { return window.__errors.slice(); },
-    stats: function () {
-      var p = game.world.player;
-      return {
-        state: game.state,
-        wave: game.world.wave,
-        waveState: game.world.waveState,
-        score: Math.round(game.world.score),
-        kills: game.world.kills,
-        enemies: game.world.enemies.length,
-        bullets: game.world.bullets.length,
-        hull: p ? Math.round(p.hull) : 0,
-        shield: p ? Math.round(p.shield) : 0,
-        missiles: p ? p.missiles : 0,
-        overdrive: p ? Math.round(p.overdrive) : 0,
-        fps: Math.round(game.fps),
-        errors: window.__errors.slice()
-      };
-    },
-    start: function () { game.start(); return game.state; },
-    pause: function () { game.pause(); return game.state; },
-    resume: function () { game.resume(); return game.state; },
-    menu: function () { game.toMenu(); return game.state; },
-    spawn: function (type) {
-      var p = game.world.player;
-      var e = game.world.instantiateEnemy(type || 'drone', p.x + 120, p.y - 80);
-      return e ? e.type : null;
-    },
-    damagePlayer: function (n) {
-      if (game.world.player) game.world.player.damage(n, game.world.player.x + 10, game.world.player.y);
-    },
-    killAll: function () {
-      for (var i = 0; i < game.world.enemies.length; i++) {
-        if (!game.world.enemies[i].dead) game.world.enemies[i].damage(99999);
+    window.__JARVIS__ = {
+      get state() { return game.state; },
+      get wave() { return game.world.wave; },
+      get score() { return Math.round(game.world.score); },
+      get enemies() { return game.world.enemies.length; },
+      get bullets() { return game.world.bullets.length; },
+      get hull() { return game.world.player ? game.world.player.hull : 0; },
+      get fps() { return Math.round(game.fps); },
+      errors: function () { return window.__errors.slice(); },
+      stats: function () {
+        var p = game.world.player;
+        return {
+          state: game.state,
+          wave: game.world.wave,
+          waveState: game.world.waveState,
+          score: Math.round(game.world.score),
+          kills: game.world.kills,
+          enemies: game.world.enemies.length,
+          bullets: game.world.bullets.length,
+          hull: p ? Math.round(p.hull) : 0,
+          shield: p ? Math.round(p.shield) : 0,
+          missiles: p ? p.missiles : 0,
+          overdrive: p ? Math.round(p.overdrive) : 0,
+          fps: Math.round(game.fps),
+          errors: window.__errors.slice()
+        };
+      },
+      start: function () { game.start(); return game.state; },
+      pause: function () { game.pause(); return game.state; },
+      resume: function () { game.resume(); return game.state; },
+      menu: function () { game.toMenu(); return game.state; },
+      spawn: function (type) {
+        var p = game.world.player;
+        var e = game.world.instantiateEnemy(type || 'drone', p.x + 120, p.y - 80);
+        return e ? e.type : null;
+      },
+      damagePlayer: function (n) {
+        if (game.world.player) game.world.player.damage(n, game.world.player.x + 10, game.world.player.y);
+      },
+      killAll: function () {
+        for (var i = 0; i < game.world.enemies.length; i++) {
+          if (!game.world.enemies[i].dead) game.world.enemies[i].damage(99999);
+        }
+      },
+      skipWave: function () { game.world.completeWave(); },
+      debug: function () {
+        return {
+          fps: Math.round(game.fps),
+          longFrames: game.longFrames,
+          dpr: game.dpr,
+          size: [game.w, game.h],
+          bounds: game.world.bounds,
+          assets: JV.Assets.status(),
+          wave: game.world.wave,
+          waveState: game.world.waveState,
+          queue: game.world.spawnQueue.length,
+          portals: game.world.portals.length,
+          enemies: game.world.enemies.length,
+          boss: game.world.boss ? game.world.boss.hp : null,
+          player: game.world.player ? {
+            x: Math.round(game.world.player.x),
+            y: Math.round(game.world.player.y),
+            hull: Math.round(game.world.player.hull),
+            shield: Math.round(game.world.player.shield)
+          } : null,
+          errors: window.__errors.slice()
+        };
       }
-    },
-    skipWave: function () { game.world.completeWave(); },
-    debug: function () {
-      return {
-        fps: Math.round(game.fps),
-        longFrames: game.longFrames,
-        dpr: game.dpr,
-        size: [game.w, game.h],
-        bounds: game.world.bounds,
-        assets: JV.Assets.status(),
-        wave: game.world.wave,
-        waveState: game.world.waveState,
-        queue: game.world.spawnQueue.length,
-        portals: game.world.portals.length,
-        enemies: game.world.enemies.length,
-        boss: game.world.boss ? game.world.boss.hp : null,
-        player: game.world.player ? {
-          x: Math.round(game.world.player.x),
-          y: Math.round(game.world.player.y),
-          hull: Math.round(game.world.player.hull),
-          shield: Math.round(game.world.player.shield)
-        } : null,
-        errors: window.__errors.slice()
-      };
-    }
+    };
+    return game;
   };
 })();

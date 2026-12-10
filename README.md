@@ -1,14 +1,17 @@
 # ÓRION // Protocolo de Interceptação
 
-Jogo de nave 2D com HUD holográfico e horda estilo Survivors, feito para rodar direto no navegador. Sem build e sem dependências: Canvas 2D + Web Audio sintetizado, com sprites pintados para a nave e os drones, e ilustrações PNG para as 15 frotas.
+Jogo de nave 2D com interface em React, combate em Canvas 2D e trilha sintetizada com Web Audio. As 15 frotas têm sprites próprios.
 
 ## Jogar
 
-- Duplo clique em `index.html`, ou
-- `JOGAR.cmd` (abre no navegador padrão), ou
-- `SERVIDOR.cmd` e acesse `http://127.0.0.1:3421/`.
+Use Node.js 20.19 ou 22.12 em diante. No Windows, `JOGAR.cmd` instala as dependências na primeira execução e abre o jogo no navegador. Também dá para iniciar pelo terminal.
 
-Funciona offline. O recorde fica em `localStorage`; se o navegador bloquear armazenamento em `file://`, o jogo continua normalmente e o recorde vale só para a sessão.
+```sh
+npm ci
+npm run dev
+```
+
+Para validar a compilação de produção, execute `npm run build` e `npm run preview`. O build inclui as artes em `dist/` e roda em um servidor estático. O recorde, a personalização e a pesquisa da Arca-07 são salvos no armazenamento local do navegador.
 
 ## Controles
 
@@ -26,7 +29,7 @@ Funciona offline. O recorde fica em `localStorage`; se o navegador bloquear arma
 | Áudio | `M` |
 | Reiniciar / confirmar | `Enter` |
 
-Em toque, arraste no campo para mover e use os botões inferiores para as manobras. A mira e o disparo são automáticos. Na tela de melhoria, toque no card ou pressione 1–5 no teclado.
+No celular, arraste no campo para mover com o joystick flutuante. Use o outro polegar para Impulso, Míssil, Purga e Overdrive. A mira e o disparo são automáticos, e as opções de som e HUD ficam na pausa. Na tela de melhoria, toque no card ou pressione 1–5 no teclado.
 
 ## Sistemas de combate
 
@@ -61,22 +64,25 @@ Em toque, arraste no campo para mover e use os botões inferiores para as manobr
 ## Estrutura
 
 ```
-index.html          marcação do HUD, telas e canvas
-css/hud.css         interface, telas, responsivo e camadas de CRT
+index.html          entrada da aplicação
+src/                componentes React, telas, controles e adaptação ao motor
+vite.config.js      compilação e inclusão dos sprites na distribuição
+css/hud.css         interface e camadas de CRT
+css/mobile.css      HUD de combate e telas para toque
 js/util.js          matemática, input, pool e persistência
 js/assets.js        carregador de sprites com fallback procedural
 js/audio.js         síntese de SFX e trilha procedural
 js/fx.js            nebulosa, estrelas, destroços, partículas e shake
 js/entities.js      jogador, projéteis, coletáveis e portais
-js/drones.js        seis drones aliados com papéis distintos
+js/drones.js        drones aliados, evolução e recarga
 js/enemies.js       drone, interceptor, bombardeiro e torreta
 js/enemies-extra.js enxame, cuspidor, investidor e parasita reparador
 js/boss.js          Nó de Comando e suas fases
 js/upgrades.js      catálogo de melhorias
 js/world.js         hordas, XP, colisões, diretor e desenho do campo
-js/hud.js           telemetria, radar, registro, XP e anúncios
+js/hud.js           atualização da telemetria e desenho do radar
 js/main.js          estados, loop fixo, resize e atalhos
-assets/             15 base + 10 horda/drones + 16 do pacote v4 + manifest.json
+assets/             pinturas, sprites, frotas, ícones e fontes do jogo
 tools/              geradores reprodutíveis de placeholders e assets v4
 qa/                 capturas e folhas de contato da validação visual
 ```
